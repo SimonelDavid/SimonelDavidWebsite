@@ -1,44 +1,33 @@
-name: Periodic rebuild for LinkedIn updates
+name: Build check and scheduled redeploy
 
-# Triggers a fresh build every 4 hours so new LinkedIn posts get picked up
-# from the configured feed and baked into the static HTML.
+# The site is hosted on Vercel, which deploys every push to `main` through its
+# Git integration. This workflow does two things:
 #
-# Pick ONE of the deploy paths below depending on where the site is hosted.
+#   1. On every push: runs `npm ci` + `npm run build` as a build check.
+#   2. Daily (and on demand): calls a Vercel deploy hook so the build-time
+#      LinkedIn fetch runs again even when nothing was pushed.
+#
+# Setup for (2), once:
+#   Vercel → Project → Settings → Git → Deploy Hooks → create a hook for the
+#   `main` branch, then add its URL as a repository secret named
+#   VERCEL_DEPLOY_HOOK_URL (GitHub → Settings → Secrets and variables → Actions).
+#   Without the secret the redeploy job is skipped with a warning.
+#
+# The previous version built a static export for GitHub Pages, but the project
+# has no `output: 'export'` and Next 14 removed `next export`, so that path
+# never deployed anything.
 
 on:
-  schedule:
-    - cron: "0 */4 * * *" # every 4 hours
-  workflow_dispatch: # also allow manual "Run workflow" button
   push:
     branches: [main]
+  schedule:
+    - cron: "0 5 * * *" # daily, 05:00 UTC
+  workflow_dispatch:
 
 jobs:
-  # ───────────────────────────────────────────────────────────────────
-  # Path A: deployed on Vercel.
-  # Just hit the project's deploy hook — Vercel runs the build with
-  # LINKEDIN_FEED_URL from its own env settings. Faster + simpler.
-  # Required secrets: VERCEL_DEPLOY_HOOK_URL
-  # ───────────────────────────────────────────────────────────────────
-  vercel-deploy:
-    if: vars.DEPLOY_TARGET == 'vercel'
+  build-check:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    steps:
-      - name: Trigger Vercel deploy hook
-        run: |
-          curl -X POST -fsSL "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
-
-  # ───────────────────────────────────────────────────────────────────
-  # Path B: pure static export → GitHub Pages / Cloudflare Pages / S3.
-  # Builds locally and pushes the /out folder to gh-pages.
-  # Required secrets: LINKEDIN_FEED_URL
-  # ───────────────────────────────────────────────────────────────────
-  static-build:
-    if: vars.DEPLOY_TARGET == 'static' || vars.DEPLOY_TARGET == ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,17 +35,18 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
-      - name: Build (with live LinkedIn feed if configured)
+      - run: npm run build
+
+  redeploy:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
         env:
-          LINKEDIN_FEED_URL: ${{ secrets.LINKEDIN_FEED_URL }}
-        run: npm run build
-      - name: Export static site
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
-          # If you set output: 'export' in next.config.mjs, the /out folder
-          # is generated automatically. Otherwise use `next export` (Next 13).
-          if [ -d "out" ]; then echo "static export ready"; else npx next export || true; fi
-      - uses: peaceiris/actions-gh-pages@v3
-        if: hashFiles('out/index.html') != ''
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
+          if [ -z "$HOOK_URL" ]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL is not set, skipping the scheduled redeploy."
+            exit 0
+          fi
+          curl -X POST -fsS "$HOOK_URL"

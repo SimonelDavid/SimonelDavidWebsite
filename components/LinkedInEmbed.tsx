@@ -124,6 +124,7 @@ export default function LinkedInEmbed({
             <Image
               src={f.image}
               alt=""
+              aria-hidden="true"
               fill
               sizes="(max-width:900px) 100vw, 50vw"
               unoptimized={f.image.startsWith("http")}

@@ -6,9 +6,10 @@
  * shape. It runs on the server during `next build` and the result is
  * baked into the static HTML.
  *
- * If the env var is missing or the fetch/parse fails, we fall back to
- * the curated `POSTS` array in `content/linkedin.ts` so the site is
- * always renderable.
+ * Curated posts in `content/linkedin.ts` that are newer than anything in
+ * the feed are shown first, so the section stays current even when the feed
+ * provider stops syncing. If the env var is missing or the fetch/parse fails,
+ * the curated posts are shown on their own.
  *
  * Supported sources (auto-detected by content-type / shape):
  *   • RSS / Atom XML  (e.g. rss.app, FetchRSS, fetchrss.com)
@@ -25,6 +26,16 @@ const PROFILE_URL = "https://www.linkedin.com/in/simoneldavid/";
 
 const SIZE_PATTERN: LinkedInPost["size"][] = ["lg", "md", "md", "tall", "md", "wide"];
 const MAX_POSTS = 6;
+
+/**
+ * Small corrections for typos in the original LinkedIn posts. The text comes
+ * from LinkedIn as-is, so fix the post there too and then drop the entry.
+ */
+const TEXT_FIXES: [RegExp, string][] = [[/\bencourageyou\b/g, "encourage you"]];
+
+function fixText(s: string): string {
+  return TEXT_FIXES.reduce((acc, [re, to]) => acc.replace(re, to), s);
+}
 
 // ─── parsing helpers ─────────────────────────────────────────────────
 
@@ -71,6 +82,12 @@ function extractActivityId(url: string): string | undefined {
   return m ? m[1] : undefined;
 }
 
+function toIso(input: string): string | undefined {
+  if (!input) return undefined;
+  const d = new Date(input);
+  return isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
 function formatDate(input: string): string {
   if (!input) return "";
   const d = new Date(input);
@@ -111,7 +128,7 @@ function parseRss(xml: string): LinkedInPost[] {
     const pubDate = tag(item, "pubDate") || tag(item, "published") || tag(item, "dc:date") || "";
     const rawDescription =
       tag(item, "content:encoded") || tag(item, "description") || tag(item, "summary") || "";
-    const bodyText = stripHtml(rawDescription);
+    const bodyText = fixText(stripHtml(rawDescription));
 
     const image =
       attr(item, "media:content", "url") ||
@@ -121,12 +138,13 @@ function parseRss(xml: string): LinkedInPost[] {
       (rawDescription.match(/<img[^>]+src="([^"]+)"/i)?.[1] ?? null);
 
     const activityId = extractActivityId(link);
-    const headline = deriveTitle(title || bodyText);
-    const body = trimBody(bodyText || title);
+    const headline = deriveTitle(fixText(title) || bodyText);
+    const body = trimBody(bodyText || fixText(title));
 
     return {
       activityId,
       url: link || PROFILE_URL,
+      publishedAt: toIso(pubDate),
       date: formatDate(pubDate),
       title: headline,
       body,
@@ -205,15 +223,15 @@ function parseJson(json: unknown): LinkedInPost[] {
       it.external_url ||
       (skId ? `https://www.linkedin.com/feed/update/urn:li:activity:${skId}/` : PROFILE_URL);
 
-    const title = it.title || "";
-    const body = stripHtml(
+    const title = fixText(it.title || "");
+    const body = fixText(stripHtml(
       it.content_text ||
         it.summary ||
         it.description ||
         it.content_html ||
         it.shared_post_description ||
         ""
-    );
+    ));
     const date =
       it.date_published ||
       it.pubDate ||
@@ -241,6 +259,7 @@ function parseJson(json: unknown): LinkedInPost[] {
     return {
       activityId,
       url: link,
+      publishedAt: toIso(date),
       date: formatDate(date),
       title: deriveTitle(title || body),
       body: trimBody(body || title),
@@ -255,23 +274,29 @@ function parseJson(json: unknown): LinkedInPost[] {
 export interface FeedResult {
   posts: LinkedInPost[];
   latest: { activityId?: string; headline: string; url: string; height?: number };
-  source: "live" | "fallback";
+  /** live: feed only · mixed: newer curated posts + feed · fallback: curated only */
+  source: "live" | "mixed" | "fallback";
+}
+
+const monthKey = (s?: string) => (s && /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : "");
+
+/** Cap the list and lay the cards out by position. */
+function withLayout(posts: LinkedInPost[]): LinkedInPost[] {
+  return posts.slice(0, MAX_POSTS).map((p, i) => ({ ...p, size: SIZE_PATTERN[i] ?? "md" }));
+}
+
+function fallbackResult(): FeedResult {
+  return { posts: withLayout(FALLBACK_POSTS), latest: FALLBACK_LATEST, source: "fallback" };
 }
 
 export async function fetchLinkedInPosts(): Promise<FeedResult> {
-  if (!FEED_URL) {
-    return {
-      posts: FALLBACK_POSTS,
-      latest: FALLBACK_LATEST,
-      source: "fallback",
-    };
-  }
+  if (!FEED_URL) return fallbackResult();
 
   try {
     const res = await fetch(FEED_URL, {
       // Build-time fetch - short revalidate for ISR hosts; harmless for static export.
       next: { revalidate: 14400 }, // 4 hours
-      headers: { "user-agent": "simoneldavid.com build (Next.js)" },
+      headers: { "user-agent": "simonel-david.tech build (Next.js)" },
     });
     if (!res.ok) throw new Error(`Feed returned HTTP ${res.status}`);
     const ct = (res.headers.get("content-type") || "").toLowerCase();
@@ -289,6 +314,18 @@ export async function fetchLinkedInPosts(): Promise<FeedResult> {
     }
     if (!posts.length) throw new Error("Feed parsed but contained no posts");
 
+    // Curated posts from months after the feed's newest post go first.
+    const newestLive = posts.reduce((m, p) => (monthKey(p.publishedAt) > m ? monthKey(p.publishedAt) : m), "");
+    const newer = FALLBACK_POSTS.filter((p) => monthKey(p.publishedAt) > newestLive);
+    if (newer.length) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[linkedinFeed] Newest feed post is from ${newestLive || "an unknown date"}; ` +
+          `showing ${newer.length} newer curated post(s) first. Check the feed provider.`
+      );
+    }
+    posts = withLayout([...newer, ...posts]);
+
     const head = posts[0];
     return {
       posts,
@@ -298,7 +335,7 @@ export async function fetchLinkedInPosts(): Promise<FeedResult> {
         url: head.url || PROFILE_URL,
         height: 600,
       },
-      source: "live",
+      source: newer.length ? "mixed" : "live",
     };
   } catch (err) {
     // eslint-disable-next-line no-console
@@ -306,10 +343,6 @@ export async function fetchLinkedInPosts(): Promise<FeedResult> {
       `[linkedinFeed] Live fetch failed (${(err as Error).message}). ` +
         `Falling back to manual posts in content/linkedin.ts.`
     );
-    return {
-      posts: FALLBACK_POSTS,
-      latest: FALLBACK_LATEST,
-      source: "fallback",
-    };
+    return fallbackResult();
   }
 }

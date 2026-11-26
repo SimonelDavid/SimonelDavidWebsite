@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -36,7 +37,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://simoneldavid.com"),
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   title: "Simonel David - Business Development Director, ROSPIN",
   description:
     "Simonel-Olimpiu David. Business Development Director for ROSPIN. DevOps engineer at COERA. EO Platform PM at AIM-SPACE. Connecting cloud infrastructure to orbital ambition. Based in Cluj-Napoca, Romania.",
@@ -44,6 +46,7 @@ export const metadata: Metadata = {
     title: "Simonel David - Business Development Director, ROSPIN",
     description:
       "Connecting cloud infrastructure to orbital ambition. Building Romania's space economy from Cluj-Napoca.",
+    url: "/",
     images: ["/assets/portrait-hero.jpg"],
     type: "website",
   },
@@ -60,7 +63,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const fontClass = `${fraunces.variable} ${spaceGrotesk.variable} ${inter.variable} ${jetMono.variable}`;
   return (
     <html lang="en" className={fontClass}>
-      <body>{children}</body>
+      <body>
+        {/* Without JavaScript, show the scroll-reveal content straight away. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>.reveal,.reveal-x,.reveal-r,.reveal-scale,.tl-item{opacity:1!important;transform:none!important}.split-word>span{transform:none!important}</style>",
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }
