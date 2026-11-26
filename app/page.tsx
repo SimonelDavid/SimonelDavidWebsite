@@ -4,7 +4,10 @@ import Nav from "@/components/Nav";
 import Globe from "@/components/Globe";
 import Lightbox from "@/components/Lightbox";
 import StatCounter from "@/components/StatCounter";
+import PhotoGallery from "@/components/PhotoGallery";
+import RailControls from "@/components/RailControls";
 import { fetchLinkedInPosts } from "@/lib/linkedinFeed";
+import { FORGE_PHOTOS } from "@/content/bravetech";
 
 const ROSPIN_LOGO = (
   <span className="role-logo tall">
@@ -35,6 +38,7 @@ export default async function Page() {
   console.log(`[page] LinkedIn posts source: ${source} (${posts.length} posts)`);
   return (
     <>
+      <a className="skip-link" href="#about">Skip to content</a>
       <Atmosphere />
       <Nav />
 
@@ -84,6 +88,11 @@ export default async function Page() {
             <p className="hero-subline">
               DevOps engineer at COERA. EO Platform PM at AIM-SPACE. Connecting cloud infrastructure to orbital ambition.
             </p>
+            <a className="hero-news" href="#forge">
+              <span className="tag">Latest</span>
+              <span className="text">Project Manager, BraveTech EU DefTech Forge Romania</span>
+              <span className="arrow" aria-hidden="true">↓</span>
+            </a>
             <div className="cta-row">
               <a className="btn btn-primary magnetic" href="#contact">
                 Get in touch <span className="arrow">→</span>
@@ -221,6 +230,52 @@ export default async function Page() {
                 <div className="label">Students · School Ed.1</div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ BRAVETECH EU DEFTECH FORGE ============ */}
+      <section className="section forge" id="forge" aria-labelledby="forge-title">
+        <div className="forge-head reveal">
+          <span className="eyebrow">- Latest mission / Sibiu · 2026</span>
+          <span className="forge-logo">
+            <Image src="/logos/orgs/bravetech-eu.svg" alt="BraveTech EU" width={820} height={134} />
+          </span>
+        </div>
+
+        <div className="forge-grid">
+          <div className="forge-copy reveal-x">
+            <h2 className="section-title" id="forge-title">Defence tech, <em>tested in the field.</em></h2>
+            <p className="lede">
+              I led the application and coordinated the whole programme for the Romanian edition of the BraveTech EU DefTech Forge. European start-ups and SMEs tested defence and dual-use technologies under realistic conditions across four challenges.
+            </p>
+
+            <dl className="forge-brief">
+              <div className="row"><dt>Role</dt><dd>Project Manager</dd></div>
+              <div className="row"><dt>Dates</dt><dd>Sep 2026 - Nov 2026</dd></div>
+              <div className="row"><dt>Organised by</dt><dd>ROSPIN with the &ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy, Sibiu</dd></div>
+              <div className="row"><dt>In partnership with</dt><dd>European Commission · Brave1 · EDA</dd></div>
+            </dl>
+
+            <div className="about-stats forge-stats">
+              <div className="stat">
+                <StatCounter value={340} />
+                <div className="label">People</div>
+              </div>
+              <div className="stat">
+                <StatCounter value={164} />
+                <div className="label">Organisations</div>
+              </div>
+              <div className="stat">
+                <StatCounter value={4} />
+                <div className="label">Challenges</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="forge-photos reveal-r">
+            <PhotoGallery photos={FORGE_PHOTOS} label="Photos from BraveTech EU DefTech Forge Romania" />
+            <p className="forge-hint" aria-hidden="true">Select a photo to view it full size</p>
           </div>
         </div>
       </section>
@@ -368,9 +423,11 @@ export default async function Page() {
 
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Sep 2026 - Nov 2026 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">Romanian Space Initiative (ROSPIN),</span><span className="role-divider" aria-hidden="true">with</span><span>&ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy, Sibiu</span></span></div>
+            <div className="photo-thumb"><Image src="/assets/bravetech-interview.jpg" alt="" aria-hidden="true" width={108} height={108} style={{ objectPosition: "50% 30%" }} /></div>
+            <div className="tl-meta">Sep 2026 - Nov 2026 ·<span className="role-org">{ROSPIN_LOGO}<span className="sr-only">Romanian Space Initiative (ROSPIN),</span><span className="role-divider" aria-hidden="true">with</span><span>&ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy, Sibiu</span></span></div>
             <h4>Project Manager, BraveTech EU DefTech Forge Romania</h4>
             <p className="desc">Project Manager for the Romanian edition of the BraveTech EU DefTech Forge, organised by ROSPIN with the &ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy in Sibiu, in partnership with the European Commission, Brave1 and EDA. Led the application and coordinated the whole programme. European start-ups and SMEs tested defence and dual-use technologies under realistic conditions across four challenges. Worked with 340 people from 164 organisations.</p>
+            <a className="tl-link" href="#forge">Photos and numbers <span aria-hidden="true">↑</span></a>
           </div>
 
           <div className="tl-section-label">Current orbit</div>
@@ -625,7 +682,8 @@ export default async function Page() {
           <h2 className="section-title">Things <em>built &amp; shipped.</em></h2>
         </div>
 
-        <div className="proj-rail reveal delay-1">
+        <RailControls targetId="projRail" label="Scroll projects" />
+        <div className="proj-rail reveal delay-1" id="projRail" role="region" aria-label="Selected projects" tabIndex={0}>
           <article className="proj-card featured" data-video="pY-WMo3AQpY">
             <div className="proj-thumb">
               <span className="proj-tag gold">Hackathon · Winner · ROSPIN team</span>
