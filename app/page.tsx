@@ -3,7 +3,25 @@ import Atmosphere from "@/components/Atmosphere";
 import Nav from "@/components/Nav";
 import Globe from "@/components/Globe";
 import Lightbox from "@/components/Lightbox";
+import StatCounter from "@/components/StatCounter";
 import { fetchLinkedInPosts } from "@/lib/linkedinFeed";
+
+const ROSPIN_LOGO = (
+  <span className="role-logo tall">
+    <Image src="/logos/orgs/rospin.png" alt="" aria-hidden="true" width={28} height={24} />
+  </span>
+);
+const UBB_LOGO = (
+  <span className="role-logo">
+    <Image src="/logos/orgs/ubb.png" alt="" aria-hidden="true" width={59} height={18} />
+  </span>
+);
+
+const FEED_NOTE = {
+  live: "Refreshed at every build from the live feed.",
+  mixed: "Refreshed at every build from the live feed, with the newest posts added by hand.",
+  fallback: "Showing a hand-picked selection while the live feed is unavailable.",
+} as const;
 
 // Re-fetch at most every 4 hours when deployed to Vercel/Node hosts (ISR).
 // Static-export builds (`output: 'export'`) ignore this - schedule a rebuild
@@ -178,28 +196,28 @@ export default async function Page() {
 
           <div className="about-body reveal-r">
             <p>
-              I&apos;m a <strong>DevOps engineer</strong> with a foot firmly in the space industry. By day I build cloud-native infrastructure at <strong>COERA</strong> - AWS, Kubernetes, observability stacks designed for scale and reliability. By the second half of the day I lead the Earth Observation platform at <strong>AIM-SPACE</strong>, turning satellite imagery into products customers can actually use. And in the evenings, I help build the Romanian space ecosystem at <strong>ROSPIN</strong>, where I&apos;m now stepping in as Business Development Director.
+              I&apos;m a <strong>DevOps engineer</strong> with a foot firmly in the space industry. By day I build cloud-native infrastructure at <strong>COERA</strong> - AWS, Kubernetes, observability stacks designed for scale and reliability. By the second half of the day I lead the Earth Observation platform at <strong>AIM-SPACE</strong>, turning satellite imagery into products customers can actually use. And in the evenings, I help build the Romanian space ecosystem at the <strong>Romanian Space Initiative (ROSPIN)</strong>, where I&apos;m now stepping in as Business Development Director.
             </p>
             <p>
               The pattern matters. Cloud infrastructure and Earth Observation aren&apos;t separate fields anymore - the future of space is increasingly built on cloud, and someone has to translate between those worlds. That&apos;s where I sit. My ROSPIN journey started years earlier, founding the community as its first Community Manager, launching ROSPIN School, building the Satellite Data Processing Masterclass with Babeș-Bolyai University. The Business Development Director role is a continuation, not a pivot.
             </p>
             <p>
-              I hold a BSc in Computer Science from Babeș-Bolyai University and I&apos;m pursuing a Master&apos;s in Distributed Systems on the Internet there. Outside the work: violin and guitar, contemporary dance, third place at the National Astronomy &amp; Astrophysics Olympiad. I speak Romanian, English (C1), and intermediate German. I&apos;m based in Cluj-Napoca, and I&apos;m building from here.
+              I hold a BSc in Computer Science from Babeș-Bolyai University, and since 2026 I&apos;m pursuing a Master&apos;s in Software Engineering there. Outside the work: violin and guitar, contemporary dance, third place at the National Astronomy &amp; Astrophysics Olympiad. I speak Romanian, English (C1), and intermediate German. I&apos;m based in Cluj-Napoca, and I&apos;m building from here.
             </p>
 
             <div className="pull-quote">&ldquo;The future of space is built on cloud.&rdquo;</div>
 
             <div className="about-stats">
               <div className="stat">
-                <div className="num" data-count="3" data-suffix="">0</div>
+                <StatCounter value={3} />
                 <div className="label">Concurrent Roles</div>
               </div>
               <div className="stat">
-                <div className="num" data-count="11" data-suffix="">0</div>
+                <StatCounter value={11} />
                 <div className="label">Cities · ROSPIN Events</div>
               </div>
               <div className="stat">
-                <div className="num" data-count="300" data-suffix="+">0</div>
+                <StatCounter value={300} suffix="+" />
                 <div className="label">Students · School Ed.1</div>
               </div>
             </div>
@@ -234,7 +252,7 @@ export default async function Page() {
         <div className="pillars-grid">
           <article className="pillar reveal delay-1">
             <div className="photo">
-              <Image src="/assets/event-rospin-ecosystem-tum.jpg" alt="" fill sizes="(max-width:980px) 100vw, 33vw" />
+              <Image src="/assets/event-rospin-ecosystem-tum.jpg" alt="Simonel presenting the talk The Romanian Space Ecosystem for ROSPIN at TUM in Munich" fill sizes="(max-width:980px) 100vw, 33vw" />
             </div>
             <div className="body">
               <div>
@@ -256,7 +274,7 @@ export default async function Page() {
 
           <article className="pillar reveal delay-2">
             <div className="photo">
-              <Image src="/assets/event-cncf-cluj.jpg" alt="" fill sizes="(max-width:980px) 100vw, 33vw" />
+              <Image src="/assets/event-cncf-cluj.jpg" alt="Simonel speaking about Kubernetes autoscaling with Karpenter at the CNCF Cluj-Napoca meetup at RebelDot" fill sizes="(max-width:980px) 100vw, 33vw" />
             </div>
             <div className="body">
               <div>
@@ -281,7 +299,7 @@ export default async function Page() {
 
           <article className="pillar reveal delay-3">
             <div className="photo">
-              <Image src="/assets/event-aim-space.jpg" alt="" fill sizes="(max-width:980px) 100vw, 33vw" />
+              <Image src="/assets/event-aim-space.jpg" alt="Simonel presenting the AIM-SPACE EO Platform on stage at FAST 2026" fill sizes="(max-width:980px) 100vw, 33vw" />
             </div>
             <div className="body">
               <div>
@@ -346,30 +364,40 @@ export default async function Page() {
         </div>
 
         <div className="tl-wrap" id="tlWrap">
+          <div className="tl-section-label">Recently completed</div>
+
+          <div className="tl-item">
+            <span className="tl-node" />
+            <div className="tl-meta">Sep 2026 - Nov 2026 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">Romanian Space Initiative (ROSPIN),</span><span className="role-divider" aria-hidden="true">with</span><span>&ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy, Sibiu</span></span></div>
+            <h4>Project Manager, BraveTech EU DefTech Forge Romania</h4>
+            <p className="desc">Project Manager for the Romanian edition of the BraveTech EU DefTech Forge, organised by ROSPIN with the &ldquo;Nicolae Bălcescu&rdquo; Land Forces Academy in Sibiu, in partnership with the European Commission, Brave1 and EDA. Led the application and coordinated the whole programme. European start-ups and SMEs tested defence and dual-use technologies under realistic conditions across four challenges. Worked with 340 people from 164 organisations.</p>
+          </div>
+
           <div className="tl-section-label">Current orbit</div>
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="photo-thumb"><Image src="/assets/event-rospin-ecosystem-tum.jpg" alt="" width={108} height={108} /></div>
-            <div className="tl-meta"><span className="pulse" /> Apr 2026 - Present · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="photo-thumb"><Image src="/assets/event-rospin-ecosystem-tum.jpg" alt="" aria-hidden="true" width={108} height={108} /></div>
+            <div className="tl-meta"><span className="pulse" /> Apr 2026 - Present · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>Business Development Director</h4>
             <p className="desc">Leading the organisation&apos;s growth strategy and partnerships. Translating Romania&apos;s space ambition into structured engagement with European institutions, industry partners, and universities. The role is a continuation of work that began as Community Manager four years ago.</p>
           </div>
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="photo-thumb"><Image src="/assets/cluj-startups-mentor.jpg" alt="" width={108} height={108} /></div>
-            <div className="tl-meta"><span className="pulse" /> Apr 2026 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/clujstartups.png" alt="" width={91} height={18} /></span><span className="sr-only">Cluj Startups</span></span></div>
+            <div className="photo-thumb"><Image src="/assets/cluj-startups-mentor.jpg" alt="Simonel's profile card on the Founders Hive mentor wall" width={108} height={108} /></div>
+            <div className="tl-meta"><span className="pulse" /> Apr 2026 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/clujstartups.png" alt="" aria-hidden="true" width={91} height={18} /></span><span className="sr-only">Cluj Startups</span></span></div>
             <h4>Mentor · Cluj Startups Ecosystem</h4>
             <p className="desc">Mentoring early-stage founders in the Cluj-Napoca startup community - product, cloud architecture, and the hard parts of going from prototype to production.</p>
           </div>
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="photo-thumb"><Image src="/assets/event-cncf-cluj.jpg" alt="" width={108} height={108} /></div>
-            <div className="tl-meta"><span className="pulse" /> Jan 2026 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/coera.png" alt="" width={56} height={18} /></span><span className="sr-only">COERA BC SRL</span></span></div>
+            <div className="photo-thumb"><Image src="/assets/event-cncf-cluj.jpg" alt="" aria-hidden="true" width={108} height={108} /></div>
+            <div className="tl-meta"><span className="pulse" /> Jan 2026 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/coera.png" alt="" aria-hidden="true" width={56} height={18} /></span><span className="sr-only">COERA BC SRL</span></span></div>
             <h4>Mid DevOps Engineer</h4>
             <p className="desc">Cloud-native infrastructure for production-scale systems. Kubernetes operations, AWS &amp; Azure, Terraform, ArgoCD, Prometheus + Thanos + Grafana observability stacks. Speaker at CNCF Cluj-Napoca on Kubernetes autoscaling with Karpenter.</p>
+            <p className="desc">I also write &ldquo;Lighting the Way&rdquo;, a LinkedIn series about my growth at COERA.</p>
 
             <details className="tl-cluster">
               <summary>The COERA climb · Intern → Mid in 4 years <span className="arrow">▾</span></summary>
@@ -385,57 +413,72 @@ export default async function Page() {
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="photo-thumb"><Image src="/assets/event-aim-space.jpg" alt="" width={108} height={108} /></div>
-            <div className="tl-meta"><span className="pulse" /> Nov 2025 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/aimspace.png" alt="" width={34} height={18} /></span><span className="sr-only">AIM-SPACE</span></span></div>
+            <div className="photo-thumb"><Image src="/assets/event-aim-space.jpg" alt="" aria-hidden="true" width={108} height={108} /></div>
+            <div className="tl-meta"><span className="pulse" /> Nov 2025 - Present · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/aimspace.png" alt="" aria-hidden="true" width={34} height={18} /></span><span className="sr-only">AIM-SPACE</span></span></div>
             <h4>EO Platform Product Manager</h4>
             <p className="desc">Leading product strategy for an Earth Observation platform - Sentinel-2 optical, Sentinel-1 SAR, Copernicus pipelines, Google Earth Engine. Translating satellite-data capability into customer-facing products and roadmap.</p>
           </div>
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="photo-thumb"><Image src="/assets/event-masterclass-ubb.jpg" alt="" width={108} height={108} /></div>
-            <div className="tl-meta"><span className="pulse" /> Oct 2024 - Present · <span className="role-org">
-              <span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span>
-              <span className="role-divider">×</span>
-              <span className="role-logo"><Image src="/logos/orgs/ubb.png" alt="" width={59} height={18} /></span>
-              <span className="sr-only">ROSPIN × Babeș-Bolyai University</span>
+            <div className="photo-thumb"><Image src="/assets/event-masterclass-ubb.jpg" alt="Students at a ROSPIN Satellite Data Processing Masterclass session in a lecture hall" width={108} height={108} /></div>
+            <div className="tl-meta"><span className="pulse" /> Present · <span className="role-org">
+              {ROSPIN_LOGO}
+              <span className="role-divider" aria-hidden="true">×</span>
+              {UBB_LOGO}
+              <span className="sr-only">ROSPIN and Babeș-Bolyai University</span>
             </span></div>
-            <h4>Satellite Data Processing Masterclass · Project Manager</h4>
-            <p className="desc">Built and continues to run the program in partnership with Babeș-Bolyai University: a semester-long course teaching Sentinel-2, Copernicus, and Google Earth Engine to undergraduates.</p>
+            <h4>Project Supervisor, Satellite Data Processing Masterclass (ROSPIN)</h4>
+            <p className="desc">Oversees the programme I initiated in 2024 with Babeș-Bolyai University. Also one of the 15 mentors of the third edition (22 October - 12 December 2026): 229 participants across Bucharest, Cluj-Napoca and Timișoara, two tracks (Enterprise Software and Scientific Research) and a Demo Day at the end.</p>
           </div>
 
           <div className="tl-item current">
             <span className="tl-node" />
-            <div className="tl-meta"><span className="pulse" /> Sep 2022 - Present · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="tl-meta"><span className="pulse" /> Sep 2022 - Present · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>IT Manager</h4>
             <p className="desc">Manages rospin.org infrastructure; mentors junior developers across WordPress, cPanel, and React.</p>
+          </div>
+
+          <div className="tl-item current">
+            <span className="tl-node" />
+            <div className="tl-meta"><span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
+            <h4>Practice Tutor</h4>
+            <p className="desc">Practice tutor for university student internships hosted at ROSPIN.</p>
           </div>
 
           <div className="tl-section-label">Recognition along the way</div>
 
           <div className="recog-photos reveal">
             <figure className="recog-photo">
-              <Image src="/assets/event-ssea-munich.jpg" alt="SSEA Symposium 2026 Munich" width={220} height={150} />
+              <Image src="/assets/event-ssea-munich.jpg" alt="Simonel presenting the Masterclass tracks on stage at the SSEA Symposium at TUM, Munich" width={220} height={150} />
               <figcaption><b>Apr 2026 · Munich</b>SSEA Symposium</figcaption>
             </figure>
             <figure className="recog-photo">
-              <Image src="/assets/event-edt-sibiu.jpg" alt="EDT Conference 2026 Sibiu" width={220} height={150} />
+              <Image src="/assets/event-edt-sibiu.jpg" alt="Simonel next to his poster on federated learning for on-orbit Earth Observation analytics at the EDT Conference, Sibiu" width={220} height={150} />
               <figcaption><b>Mar 2026 · Sibiu</b>EDT Conference</figcaption>
             </figure>
             <figure className="recog-photo">
-              <Image src="/assets/event-defense-x-presentation.jpg" alt="Defense-X 2025 Sibiu" width={220} height={150} />
+              <Image src="/assets/event-defense-x-presentation.jpg" alt="Simonel speaking at the podium during the Defense-X Hackathon in Sibiu" width={220} height={150} />
               <figcaption><b>Dec 2025 · Sibiu</b>Defense-X Winner</figcaption>
             </figure>
             <figure className="recog-photo">
-              <Image src="/assets/event-ariel-hackathon-madrid.jpg" alt="ESA Ariel Hackathon Madrid" width={220} height={150} />
+              <Image src="/assets/event-ariel-hackathon-madrid.jpg" alt="Participants working in the ESA Datalabs Ariel Hackathon 2025 hall in Madrid" width={220} height={150} />
               <figcaption><b>Jan 2025 · Madrid</b>ESA Ariel Hackathon</figcaption>
-            </figure>
-            <figure className="recog-photo">
-              <Image src="/assets/event-bachelors-thesis.jpg" alt="Bachelor's thesis" width={220} height={150} />
-              <figcaption><b>Sep 2024</b>Bachelor&apos;s thesis</figcaption>
             </figure>
           </div>
 
+          <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">Nov 2026 · Sibiu</div><h4>Project Manager · BraveTech EU DefTech Forge Romania, Land Forces Academy, Sibiu</h4></div>
+          <div className="tl-item recog">
+            <span className="tl-node" />
+            <div className="tl-meta">Oct 2026 · Antalya</div>
+            <h4>IAC 2026 · 77th International Astronautical Congress, Antalya, Türkiye (5-9 October 2026) - represented ROSPIN and contributed to four papers, two as first author</h4>
+            <ul className="papers">
+              <li>The ROSPIN Satellite Data Processing Masterclass: A Scalable Model for EO Education <span>First author</span></li>
+              <li>An AI-Driven Platform for Conversational Earth Observation Decision Support <span>First author</span></li>
+              <li>The ROSPIN-SAT-1 Summer School: An Applied Model for Space Workforce and Ecosystem Development <span>Co-author</span></li>
+              <li>Triangulating Space Workforce Development in Romania: Sector Needs, Student Readiness &amp; Non-Formal Education <span>Co-author</span></li>
+            </ul>
+          </div>
           <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">Apr 2026 · Munich</div><h4>Speaker · 5th SSEA Symposium - presented the ROSPIN Satellite Data Processing Masterclass</h4></div>
           <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">Mar 2026 · Sibiu</div><h4>Speaker · 5th EDT Conference - Federated Learning for On-Orbit EO Analytics in Military Satellite Constellations</h4></div>
           <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">Dec 2025 · Sibiu</div><h4>Defense-X Hackathon · Winner - co-developed EOSec, multispectral + SAR monitoring for critical infrastructure</h4></div>
@@ -449,30 +492,41 @@ export default async function Page() {
 
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Mar 2023 - Nov 2025 · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/aimspace.png" alt="" width={34} height={18} /></span><span className="sr-only">AIM-SPACE</span></span></div>
+            <div className="tl-meta">From Oct 2024 · <span className="role-org">
+              {ROSPIN_LOGO}
+              <span className="role-divider" aria-hidden="true">×</span>
+              {UBB_LOGO}
+              <span className="sr-only">ROSPIN and Babeș-Bolyai University</span>
+            </span></div>
+            <h4>Satellite Data Processing Masterclass · Project Manager</h4>
+            <p className="desc">Initiated the programme and coordinated it in partnership with Babeș-Bolyai University: a course teaching Sentinel-2, Copernicus, and Google Earth Engine to undergraduates.</p>
+          </div>
+          <div className="tl-item">
+            <span className="tl-node" />
+            <div className="tl-meta">Mar 2023 - Nov 2025 · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/aimspace.png" alt="" aria-hidden="true" width={34} height={18} /></span><span className="sr-only">AIM-SPACE</span></span></div>
             <h4>Software Engineer</h4>
             <p className="desc">Satellite data processing and geospatial analysis. Promoted internally to EO Platform PM.</p>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Apr 2024 - Dec 2024 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rsf.png" alt="" width={44} height={22} /></span><span className="sr-only">Romanian Science Festival</span></span></div>
+            <div className="tl-meta">Apr 2024 - Dec 2024 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rsf.png" alt="" aria-hidden="true" width={44} height={22} /></span><span className="sr-only">Romanian Science Festival</span></span></div>
             <h4>PR Coordinator &amp; Aerospace Mentor</h4>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Sep 2022 - Jan 2024 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="tl-meta">Sep 2022 - Jan 2024 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>Community Manager</h4>
             <p className="desc">Organised large-scale space-education events across 11 cities in Romania.</p>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Jan 2022 - Sep 2022 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="tl-meta">Jan 2022 - Sep 2022 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>ROSPIN School · Project Manager (Founder)</h4>
             <p className="desc">Founded the program; inaugural edition reached 300+ high-school participants.</p>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">Oct 2021 - Sep 2022 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="tl-meta">Oct 2021 - Sep 2022 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>Cluj-Napoca Ambassador</h4>
           </div>
 
@@ -480,17 +534,17 @@ export default async function Page() {
 
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">In progress · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/ubb.png" alt="" width={59} height={18} /></span><span className="sr-only">Babeș-Bolyai University</span></span></div>
-            <h4>Master&apos;s · Distributed Systems on the Internet</h4>
+            <div className="tl-meta">2026 - Present · <span className="role-org">{UBB_LOGO}<span className="sr-only">Babeș-Bolyai University, Cluj-Napoca</span></span></div>
+            <h4>Master&apos;s · Software Engineering</h4>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">2021 - 2024 · <span className="role-org"><span className="role-logo"><Image src="/logos/orgs/ubb.png" alt="" width={59} height={18} /></span><span className="sr-only">Babeș-Bolyai University</span></span></div>
+            <div className="tl-meta">2021 - 2024 · <span className="role-org">{UBB_LOGO}<span className="sr-only">Babeș-Bolyai University</span></span></div>
             <h4>BSc · Computer Science</h4>
           </div>
           <div className="tl-item">
             <span className="tl-node" />
-            <div className="tl-meta">2021 - 2022 · <span className="role-org"><span className="role-logo tall"><Image src="/logos/orgs/rospin.png" alt="" width={28} height={24} /></span><span className="sr-only">ROSPIN</span></span></div>
+            <div className="tl-meta">2021 - 2022 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>ROSPIN Academy · Level 1 &amp; Level 2</h4>
           </div>
         </div>
@@ -506,7 +560,7 @@ export default async function Page() {
             <a href="https://www.linkedin.com/in/simoneldavid/" target="_blank" rel="noopener" style={{ color: "var(--gold-warm)", borderBottom: "1px solid rgba(212,175,55,.4)" }}>
               /in/simoneldavid
             </a>
-            . Auto-refreshed at every build {source === "live" ? "from the live feed" : "(showing curated examples; live feed not yet connected)"}.
+            . {FEED_NOTE[source]}
           </p>
         </div>
 
@@ -526,7 +580,8 @@ export default async function Page() {
                   {p.image ? (
                     <Image
                       src={p.image}
-                      alt=""
+                      alt={p.alt ?? ""}
+                      aria-hidden={p.alt ? undefined : true}
                       fill
                       sizes="(max-width:900px) 100vw, 50vw"
                       // LinkedIn CDN images are short-lined; skip Next's optimizer
@@ -538,7 +593,9 @@ export default async function Page() {
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src="/assets/linkedin-placeholder.svg"
+                      className="placeholder"
                       alt=""
+                      aria-hidden="true"
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   )}
@@ -590,6 +647,21 @@ export default async function Page() {
             </div>
           </article>
 
+          <article className="proj-card">
+            <div className="proj-thumb">
+              <span className="proj-tag gold">Charity hackathon · Co-organiser</span>
+              <div className="ph">CODE &amp; COOKIES · CLUJ-NAPOCA</div>
+            </div>
+            <div className="proj-body">
+              <div className="year">11-13 Dec 2026 · Cluj-Napoca</div>
+              <h4>Code &amp; Cookies</h4>
+              <p className="tagline">A charity hackathon I&apos;m co-organising with other students. Teams build digital solutions for NGOs and local causes. Instead of a participation fee, each participant brings a gift for a child in residential care.</p>
+              <a className="proj-link" href="https://relaxed-faun-9a1d3b.netlify.app" target="_blank" rel="noopener">
+                Event page <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </article>
+
           <article className="proj-card" data-video="w-RFa4omcPA">
             <div className="proj-thumb">
               <span className="proj-tag gold">Bachelor&apos;s thesis · Earth Observation · Production</span>
@@ -613,13 +685,13 @@ export default async function Page() {
 
           <article className="proj-card">
             <div className="proj-thumb">
-              <span className="proj-tag">Education · Active program</span>
-              <div className="ph">SAT-DATA · MASTERCLASS · UBB</div>
+              <span className="proj-tag">Education · Third edition</span>
+              <div className="ph">SAT-DATA · MASTERCLASS · ED.03</div>
             </div>
             <div className="proj-body">
               <div className="year">2024 - Present · ROSPIN × UBB</div>
               <h4>Satellite Data Processing Masterclass</h4>
-              <p className="tagline">A semester-long course teaching students to work with Sentinel-2, Copernicus, and Google Earth Engine - built and managed in partnership with Babeș-Bolyai University.</p>
+              <p className="tagline">A programme I initiated in 2024 and now supervise. The third edition runs 22 October - 12 December 2026 with 229 participants across Bucharest, Cluj-Napoca and Timișoara and 15 mentors, me included. Two tracks, Enterprise Software and Scientific Research, lead up to a Demo Day at the end.</p>
             </div>
           </article>
 

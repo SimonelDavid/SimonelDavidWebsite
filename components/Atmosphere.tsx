@@ -220,29 +220,7 @@ export default function Atmosphere() {
         io.observe(el);
       });
 
-    // ---------- stat count-up ----------
-    const sio = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          sio.unobserve(e.target);
-          const el = e.target as HTMLElement;
-          const target = parseInt(el.dataset.count || "0", 10);
-          const suffix = el.dataset.suffix || "";
-          const start = performance.now();
-          const dur = 1600;
-          const tick = (t: number) => {
-            const p = Math.min(1, (t - start) / dur);
-            const v = Math.round(target * (1 - Math.pow(1 - p, 3)));
-            el.innerHTML = v + (suffix ? `<em>${suffix}</em>` : "");
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        });
-      },
-      { threshold: 0.5 }
-    );
-    document.querySelectorAll(".stat .num[data-count]").forEach((el) => sio.observe(el));
+    // Stat count-up lives in components/StatCounter.tsx.
 
     // ---------- parallax (cached layout, scroll-driven) ----------
     type ParEntry = { el: HTMLElement; k: number; suffix: string; baseTop: number; height: number; visible: boolean };
@@ -422,7 +400,6 @@ export default function Atmosphere() {
         el.removeEventListener("mouseleave", ml);
       });
       io.disconnect();
-      sio.disconnect();
       tlIo.disconnect();
       if (tputInt) clearInterval(tputInt);
     };
