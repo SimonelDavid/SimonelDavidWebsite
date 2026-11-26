@@ -21,8 +21,8 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--navy-abyss);color:var(--ivory);font-family:var(--f-body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;scroll-behavior:smooth}
-html{overflow-x:hidden}
-body{overflow-x:hidden;min-height:100vh}
+html{overflow-x:hidden;overflow-x:clip}
+body{overflow-x:hidden;overflow-x:clip;min-height:100vh}
 
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none;cursor:pointer}
@@ -644,3 +644,19 @@ body.has-custom-cursor .photo-dialog button{cursor:pointer}
 .rail-controls button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .proj-rail:focus-visible{outline:1px solid rgba(212,175,55,.6);outline-offset:8px}
 @media(max-width:760px){.rail-controls{display:none}.rail-controls + .proj-rail{margin-top:60px}}
+
+/* ============ TIMELINE FILTER ============ */
+.tl-filter{position:sticky;top:78px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;width:fit-content;max-width:100%;margin-top:48px;padding:6px;border:1px solid var(--navy-line-2);border-radius:999px;background:rgba(6,14,28,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
+.tl-filter button{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border:1px solid transparent;border-radius:999px;font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ivory-dim);transition:color .25s,border-color .25s,background .25s}
+.tl-filter button:hover{color:var(--ivory);border-color:var(--navy-line-2)}
+.tl-filter button[aria-pressed="true"]{color:var(--navy-abyss);background:var(--gold);border-color:var(--gold)}
+.tl-filter button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tl-filter .count{font-size:10px;letter-spacing:.08em;opacity:.65}
+.tl-filter + .tl-wrap{margin-top:36px}
+.tl-wrap[data-filter="roles"] .tl-group:not([data-group="roles"]),
+.tl-wrap[data-filter="recognition"] .tl-group:not([data-group="recognition"]),
+.tl-wrap[data-filter="education"] .tl-group:not([data-group="education"]){display:none}
+.tl-group{animation:tlGroupIn .45s ease}
+.tl-group:first-child > .tl-section-label:first-child,.tl-group.is-first > .tl-section-label:first-child{margin-top:0}
+@keyframes tlGroupIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.tl-filter{top:70px;gap:2px;padding:4px}.tl-filter button{padding:7px 10px;font-size:10px;letter-spacing:.12em}.tl-filter .count{display:none}}

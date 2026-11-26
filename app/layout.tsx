@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript
           dangerouslySetInnerHTML={{
             __html:
-              "<style>.reveal,.reveal-x,.reveal-r,.reveal-scale,.tl-item{opacity:1!important;transform:none!important}.split-word>span{transform:none!important}</style>",
+              "<style>.reveal,.reveal-x,.reveal-r,.reveal-scale,.tl-item{opacity:1!important;transform:none!important}.split-word>span{transform:none!important}.tl-filter{display:none!important}</style>",
           }}
         />
         {children}

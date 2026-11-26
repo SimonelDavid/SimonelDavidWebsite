@@ -6,6 +6,7 @@ import Lightbox from "@/components/Lightbox";
 import StatCounter from "@/components/StatCounter";
 import PhotoGallery from "@/components/PhotoGallery";
 import RailControls from "@/components/RailControls";
+import TimelineFilter from "@/components/TimelineFilter";
 import { fetchLinkedInPosts } from "@/lib/linkedinFeed";
 import { FORGE_PHOTOS } from "@/content/bravetech";
 
@@ -418,7 +419,10 @@ export default async function Page() {
           <h2 className="section-title">An orbit, <em>not a ladder.</em></h2>
         </div>
 
-        <div className="tl-wrap" id="tlWrap">
+        <TimelineFilter targetId="tlWrap" />
+
+        <div className="tl-wrap" id="tlWrap" data-filter="all">
+          <div className="tl-group" data-group="roles">
           <div className="tl-section-label">Recently completed</div>
 
           <div className="tl-item">
@@ -503,6 +507,9 @@ export default async function Page() {
             <p className="desc">Practice tutor for university student internships hosted at ROSPIN.</p>
           </div>
 
+          </div>
+
+          <div className="tl-group" data-group="recognition">
           <div className="tl-section-label">Recognition along the way</div>
 
           <div className="recog-photos reveal">
@@ -545,6 +552,9 @@ export default async function Page() {
           <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">2018, 2019 · Vilnius, Antalya</div><h4>Erasmus+ programs - &ldquo;Synergy for Renewal&rdquo; &amp; &ldquo;Be Unique&rdquo;</h4></div>
           <div className="tl-item recog"><span className="tl-node" /><div className="tl-meta">2020 · Romania</div><h4>3rd place · National Astronomy &amp; Astrophysics Olympiad</h4></div>
 
+          </div>
+
+          <div className="tl-group" data-group="roles">
           <div className="tl-section-label">Past trajectory</div>
 
           <div className="tl-item">
@@ -587,6 +597,9 @@ export default async function Page() {
             <h4>Cluj-Napoca Ambassador</h4>
           </div>
 
+          </div>
+
+          <div className="tl-group" data-group="education">
           <div className="tl-section-label">Education</div>
 
           <div className="tl-item">
@@ -603,6 +616,7 @@ export default async function Page() {
             <span className="tl-node" />
             <div className="tl-meta">2021 - 2022 · <span className="role-org">{ROSPIN_LOGO}<span className="sr-only">ROSPIN</span></span></div>
             <h4>ROSPIN Academy · Level 1 &amp; Level 2</h4>
+          </div>
           </div>
         </div>
       </section>

@@ -347,6 +347,17 @@ export default function Atmosphere() {
     window.addEventListener("load", recomputeMax);
     onScrollFrame();
 
+    // The timeline changes height when it is filtered; keep the progress line accurate.
+    let tlRo: ResizeObserver | null = null;
+    if (tlWrap && typeof ResizeObserver !== "undefined") {
+      tlRo = new ResizeObserver(() => {
+        cacheTl();
+        recomputeMax();
+        onScroll();
+      });
+      tlRo.observe(tlWrap);
+    }
+
     // ---------- timeline item reveal ----------
     const tlIo = new IntersectionObserver(
       (entries) => {
@@ -401,6 +412,7 @@ export default function Atmosphere() {
       });
       io.disconnect();
       tlIo.disconnect();
+      tlRo?.disconnect();
       if (tputInt) clearInterval(tputInt);
     };
   }, []);
